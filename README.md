@@ -17,6 +17,8 @@
 
 ---
 
+> 📄 **Technical report:** [Open the PhishTank browser extensions research report (PDF)](Technical-Research-Report.pdf)
+
 > **Independent project:** This repository is not affiliated with or endorsed by the PhishTank service. Detection results are estimates, not guarantees. Always use caution with unexpected links and messages.
 
 ## What it includes

@@ -9,5 +9,3 @@ mail-detector-files/legitimate-mail-data/
 mail-detector-files/phishing-mail-data/
 url-detection/url-phish-ext/training/*.csv
 url-detection/url-phish-ext/_backup_*/
-
-Phishing Detection Browser Extensions — Technical Research Report.pdf
