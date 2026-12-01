@@ -1,0 +1,91 @@
+/* PhishGuard banner. Scoped under .phish-banner so Gmail styles cannot leak in. */
+.phish-banner {
+  --pg-ink: #1f1f1f;
+  --pg-soft: #5f6368;
+  --pg-line: rgba(0, 0, 0, .12);
+  --pg-accent: #1e8e3e;
+  --pg-tint: #eef7f1;
+  --pg-chip-bg: #fff;
+  box-sizing: border-box;
+  margin: 8px 0 14px;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--pg-line);
+  border-left: 6px solid var(--pg-accent);
+  border-radius: 6px 12px 12px 6px;
+  background: var(--pg-tint);
+  color: var(--pg-ink);
+  font: 14px/1.45 "Google Sans", Roboto, Arial, sans-serif;
+}
+.phish-banner *, .phish-banner *::before, .phish-banner *::after { box-sizing: border-box; }
+.phish-danger { --pg-accent: #c5221f; --pg-tint: #fdf1ef; }
+.phish-warn   { --pg-accent: #b06000; --pg-tint: #fff7e6; }
+.phish-safe   { --pg-accent: #1e8e3e; --pg-tint: #eef7f1; }
+
+/* header */
+.pg-head { display: flex; align-items: center; gap: 12px; }
+.pg-icon { flex: none; width: 28px; height: 28px; color: var(--pg-accent); }
+.pg-icon svg { display: block; width: 100%; height: 100%; }
+.pg-titles { flex: 1; min-width: 0; }
+.pg-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--pg-accent); }
+.pg-sub { margin: 1px 0 0; color: var(--pg-soft); font-size: 13px; }
+.pg-score { flex: none; text-align: right; font-variant-numeric: tabular-nums; line-height: 1; }
+.pg-score b { font-size: 28px; font-weight: 700; color: var(--pg-accent); }
+.pg-score span { display: block; margin-top: 3px; font-size: 11px; color: var(--pg-soft); }
+
+/* risk meter: ticks sit at the real warn (50) and danger (75) thresholds */
+.pg-meter { position: relative; height: 8px; margin: 12px 0 4px; border-radius: 4px; background: rgba(0, 0, 0, .09); }
+.pg-fill { height: 100%; border-radius: 4px; background: var(--pg-accent); transition: width .6s cubic-bezier(.2, .7, .2, 1); }
+.pg-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--pg-tint); }
+.pg-scale { position: relative; height: 14px; font-size: 10.5px; color: var(--pg-soft); }
+.pg-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.pg-scale span:first-child { transform: none; }
+.pg-scale span:last-child { transform: translateX(-100%); }
+
+/* toggle */
+.pg-toggle {
+  display: inline-flex; align-items: center; gap: 4px; margin: 6px 0 0; padding: 4px 10px 4px 8px;
+  border: 1px solid var(--pg-line); border-radius: 999px; background: var(--pg-chip-bg);
+  color: var(--pg-ink); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.pg-toggle:hover { border-color: var(--pg-accent); }
+.pg-toggle:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: 2px; }
+.pg-toggle svg { width: 16px; height: 16px; transition: transform .2s; }
+.pg-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+/* details */
+.pg-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--pg-line); display: grid; gap: 14px; }
+.pg-body[hidden] { display: none; }
+.pg-h { margin: 0 0 6px; font-size: 13px; font-weight: 700; }
+.pg-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.pg-list li { position: relative; padding-left: 16px; }
+.pg-list li::before { content: ""; position: absolute; left: 3px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--pg-accent); }
+.pg-list.pg-good li::before { background: #1e8e3e; }
+
+/* VirusTotal rows */
+.pg-vt { display: grid; gap: 6px; }
+.pg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border: 1px solid var(--pg-line); border-radius: 8px; background: var(--pg-chip-bg); }
+.pg-host { font-weight: 600; word-break: break-all; }
+.pg-rest { flex-basis: 100%; font-size: 12.5px; color: var(--pg-soft); }
+.pg-chip { padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pg-chip.ok  { background: #e6f4ea; color: #0d652d; }
+.pg-chip.bad { background: #fce8e6; color: #a50e0e; }
+.pg-chip.unk { background: #eceff1; color: #455a64; }
+.pg-plain { font-size: 13px; color: var(--pg-soft); }
+.pg-foot { font-size: 11.5px; color: var(--pg-soft); }
+
+/* checking state */
+.pg-spin { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; border: 2px solid var(--pg-line); border-top-color: var(--pg-accent); border-radius: 50%; animation: pg-r .8s linear infinite; }
+@keyframes pg-r { to { transform: rotate(360deg); } }
+
+@media (max-width: 520px) { .pg-score b { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .pg-fill, .pg-toggle svg { transition: none; } .pg-spin { animation: none; } }
+@media (prefers-color-scheme: dark) {
+  .phish-banner { --pg-ink: #e8eaed; --pg-soft: #9aa0a6; --pg-line: rgba(255, 255, 255, .16); --pg-chip-bg: rgba(255, 255, 255, .06); }
+  .phish-danger { --pg-accent: #f28b82; --pg-tint: #3b1f1d; }
+  .phish-warn   { --pg-accent: #fdd663; --pg-tint: #3a2f12; }
+  .phish-safe   { --pg-accent: #81c995; --pg-tint: #17301f; }
+  .pg-meter { background: rgba(255, 255, 255, .14); }
+  .pg-chip.ok  { background: #17301f; color: #81c995; }
+  .pg-chip.bad { background: #3b1f1d; color: #f28b82; }
+  .pg-chip.unk { background: #2d3033; color: #bdc1c6; }
+}

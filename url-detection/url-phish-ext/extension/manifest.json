@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "URL Phishing Detector",
+  "version": "0.1.0",
+  "description": "Checks the current tab's URL for phishing signals (rules + on-device ML + optional VirusTotal) when you click the icon.",
+  "action": { "default_popup": "popup.html" },
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["https://www.virustotal.com/*"],
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html"
+}

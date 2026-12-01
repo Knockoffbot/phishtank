@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>URL Phishing Detector</title>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f4f6f8; --ink: #14181f; --muted: #5d6673; --line: #dfe3e8;
+    --safe: #17803d; --safe-bg: #e7f5ec;
+    --warn: #a86400; --warn-bg: #fff3d9;
+    --danger: #c5221f; --danger-bg: #fdeceb;
+    --accent: #2457d6; --accent-ink: #ffffff;
+    --tone: var(--muted); --tone-bg: var(--panel);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151a; --panel: #1b1f26; --ink: #eef1f5; --muted: #9aa4b2; --line: #2b313b;
+      --safe: #4cc77a; --safe-bg: #14291d;
+      --warn: #f0b441; --warn-bg: #2f2410;
+      --danger: #ff7a73; --danger-bg: #3a1917;
+      --accent: #7ea2ff; --accent-ink: #0c1530;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 360px; padding: 16px; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  [data-level="safe"]   { --tone: var(--safe);   --tone-bg: var(--safe-bg); }
+  [data-level="warn"]   { --tone: var(--warn);   --tone-bg: var(--warn-bg); }
+  [data-level="danger"] { --tone: var(--danger); --tone-bg: var(--danger-bg); }
+
+  .site { padding: 10px 12px; background: var(--panel); border-radius: 10px; word-break: break-all; }
+  .site .host { font-weight: 600; font-size: 15px; }
+  .site .rest { color: var(--muted); font-size: 12px; }
+
+  #verdict { margin-top: 12px; border-radius: 12px; background: var(--tone-bg); padding: 14px; }
+  #verdict[hidden] { display: none; }
+  .head { display: flex; gap: 10px; align-items: flex-start; }
+  .head svg { flex: none; width: 26px; height: 26px; color: var(--tone); margin-top: 1px; }
+  .title { font-size: 17px; font-weight: 700; color: var(--tone); line-height: 1.2; }
+  .sub { margin-top: 3px; font-size: 13px; color: var(--ink); }
+
+  .meter { position: relative; height: 8px; margin: 14px 0 4px; border-radius: 4px; display: flex; overflow: hidden; }
+  .meter i { display: block; height: 100%; }
+  .meter .z-safe { background: var(--safe); opacity: .55; }
+  .meter .z-warn { background: var(--warn); opacity: .55; }
+  .meter .z-danger { background: var(--danger); opacity: .55; }
+  .pin { position: absolute; top: -3px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px;
+         background: var(--ink); box-shadow: 0 0 0 2px var(--tone-bg); transition: left .35s ease; }
+  .scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+  .reasons { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .reasons li { display: flex; gap: 8px; font-size: 13px; padding: 7px 9px; border-radius: 8px;
+                background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .reasons li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: var(--tone); }
+  .none { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+
+  details { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  summary { cursor: pointer; width: fit-content; }
+  details p { margin: 6px 0 0; }
+
+  .loading { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 12px; background: var(--panel); color: var(--muted); }
+  .loading[hidden] { display: none; }
+  .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: r .8s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } .pin { transition: none; } }
+
+  .actions { margin-top: 12px; display: flex; gap: 8px; }
+  button { flex: 1; padding: 9px 12px; font: inherit; font-weight: 600; border: 0; border-radius: 8px; cursor: pointer;
+           background: var(--accent); color: var(--accent-ink); }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+  footer a { color: var(--accent); cursor: pointer; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+
+<div class="site" id="site"><span class="host">Loading…</span></div>
+
+<div class="loading" id="loading" hidden><div class="spin" aria-hidden="true"></div><span>Checking this page…</span></div>
+
+<section id="verdict" hidden aria-live="polite">
+  <div class="head">
+    <span id="icon"></span>
+    <div><div class="title" id="title"></div><div class="sub" id="sub"></div></div>
+  </div>
+  <div class="meter" id="meter" role="img" aria-label="Risk meter">
+    <i class="z-safe"></i><i class="z-warn"></i><i class="z-danger"></i><span class="pin" id="pin"></span>
+  </div>
+  <div class="scale"><span>Low risk</span><span id="scoreLabel"></span><span>High risk</span></div>
+  <ul class="reasons" id="reasons"></ul>
+  <p class="none" id="none" hidden>No warning signs were found in the link itself.</p>
+  <details><summary>How this was scored</summary><p id="detail"></p></details>
+</section>
+
+<div class="actions"><button id="check">Check this page</button></div>
+
+<footer>
+  <span id="vt">VirusTotal: off</span>
+  <a id="opts" role="button" tabindex="0">Settings</a>
+</footer>
+
+<script src="urlcheck.js"></script>
+<script src="analyzer.js"></script>
+<script src="popup.js"></script>
